@@ -674,7 +674,7 @@
   }
 
   function renderStep4(booking) {
-    el('co-confirmation-code').textContent = booking.confirmationCode || '—';
+    el('co-confirmation-code').textContent = booking.confirmationCode || '-';
     el('co-confirmation-email-notice').textContent =
       'Your payment receipt is on its way to ' + state.guest.email +
       '. We will follow up by email with check-in details before your stay.';
