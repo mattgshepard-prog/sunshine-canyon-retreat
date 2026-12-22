@@ -691,7 +691,34 @@ function loadCalendar(){
   });
 }
 
+// Google Vacation Rentals (and any dated link) lands here as
+// /?checkin=YYYY-MM-DD&checkout=YYYY-MM-DD&adults=N#availability. Show that stay, priced.
+function applyLinkDates(){
+  var q;
+  try{q=new URL(window.location.href).searchParams}catch(e){return false}
+  var ci=q.get('checkin')||'',co=q.get('checkout')||'',re=/^\d{4}-\d{2}-\d{2}$/;
+  if(!re.test(ci)||!re.test(co)||ci<todayStr()||co<=ci)return false;
+  if(isNaN(parseD(ci))||isNaN(parseD(co)))return false;
+  [['checkin',ci],['checkout',co]].forEach(function(x){
+    calState[x[0]]=x[1];
+    document.getElementById('pw-'+x[0]).value=x[1];
+    var l=document.getElementById('pw-'+x[0]+'-label');
+    l.textContent=fmtDisplay(x[1]);
+    l.classList.remove('placeholder');
+  });
+  var n=(parseInt(q.get('adults'),10)||0)+(parseInt(q.get('children'),10)||0);
+  var g=document.getElementById('pw-guests');
+  if(g&&n>=1&&n<=14){g.value=String(n);window.selectedGuests=n;}
+  // The guest chose these dates on Google, so Book Now may use them.
+  window.selectedCheckIn=ci;
+  window.selectedCheckOut=co;
+  document.getElementById('price-widget').scrollIntoView({block:'start'});
+  window.comparePrices();
+  return true;
+}
+
 function setDefaultDates(){
+  if(applyLinkDates())return;
   if(calendarData&&calendarData.calendar){
     var avail=calendarData.calendar.filter(function(d){return d.available});
     if(avail.length>=2){
